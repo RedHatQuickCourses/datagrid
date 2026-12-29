@@ -1,0 +1,84 @@
+#  Installing the Data Grid Operator via OLM
+
+= Installing the Data Grid Operator via OLM
+
+The Operator Lifecycle Manager (OLM) provides a declarative, streamlined framework for installing, managing, and upgrading Operators on OpenShift. By leveraging the OLM, administrators can ensure that the Data Grid Operator—and its associated dependencies—are deployed consistently across clusters.
+
+== The Role of OLM in Data Grid Deployments
+
+The OLM operates by fetching metadata and container images from a `CatalogSource`. When you install the Data Grid Operator, OLM interacts with the following components:
+
+*   **CatalogSource (CS):** Acts as a repository of available Operators.
+*   **Subscription:** Defines which channel to track (e.g., `stable` or `8.x`) and the approval strategy for upgrades.
+*   **ClusterServiceVersion (CSV):** Represents a specific version of the Operator, containing the technical requirements, deployment specifications, and permissions (RBAC) needed to manage Data Grid clusters.
+
+== Installation Workflow
+
+Installing the Data Grid Operator typically follows a standardized workflow:
+1.  **Namespace Creation:** Defining the target namespace (usually `openshift-operators` for cluster-wide availability).
+2.  **OperatorGroup:** Defining the scope of the Operator.
+3.  **Subscription Creation:** Linking the Operator to the desired update channel.
+
+== Hands-on Lab: Deploying the Data Grid Operator
+
+In this lab, you will configure a `Subscription` object to install the Data Grid Operator into your OpenShift cluster.
+
+=== Prerequisites
+*   An active OpenShift cluster with cluster-admin access.
+*   The `oc` CLI tool authenticated to your cluster.
+
+=== Step 1: Create the Subscription
+To install the Data Grid Operator, create a YAML file named `datagrid-subscription.yaml`. This configuration instructs OLM to pull the Operator from the Red Hat Operator catalog.
+
+[source,yaml]
+----
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: datagrid
+  namespace: openshift-operators
+  labels:
+    operators.coreos.com/datagrid.openshift-operators: ""
+spec:
+  channel: stable
+  installPlanApproval: Manual
+  name: datagrid
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: datagrid-operator.v8.5.14
+----
+
+=== Step 2: Apply the Configuration
+Apply the subscription to your cluster:
+
+[source,bash]
+----
+oc apply -f datagrid-subscription.yaml
+----
+
+=== Step 3: Verify the Installation
+After applying the subscription, the OLM will create an `InstallPlan`. If you set `installPlanApproval` to `Manual` (as shown above), you must approve the plan before the Operator installs.
+
+1. Check for the pending InstallPlan:
++
+[source,bash]
+----
+oc get installplan -n openshift-operators
+----
+
+2. Approve the plan (replace `<plan-name>` with the name found in the previous step):
++
+[source,bash]
+----
+oc patch installplan <plan-name> -n openshift-operators --type merge -p '{"spec":{"approved":true}}'
+----
+
+3. Confirm that the Operator is running:
++
+[source,bash]
+----
+oc get csv -n openshift-operators
+----
+
+== Managing Disconnected Environments
+In environments without public internet access, you must ensure that the Operator images and the catalog indexes are mirrored to a local container registry. The OLM process remains identical, but the `CatalogSource` must point to your internal registry rather than the default `redhat-operators` source. Ensure your `ImageContentSourcePolicy` is configured to redirect image pulls to your internal mirror.

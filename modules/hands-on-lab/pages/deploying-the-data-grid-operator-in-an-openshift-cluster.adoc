@@ -1,0 +1,77 @@
+#  Deploying the Data Grid Operator in an OpenShift cluster
+
+= Deploying the Data Grid Operator in an OpenShift cluster
+
+The Red Hat Data Grid (RHDG) Operator is the recommended method for managing Data Grid clusters on OpenShift. It leverages the Operator Lifecycle Manager (OLM) to automate installation, updates, and lifecycle management of the Data Grid operands.
+
+== Prerequisites
+* An active OpenShift Container Platform 4.x cluster with `cluster-admin` privileges.
+* OpenShift CLI (`oc`) installed and logged in.
+* Access to the `redhat-operators` catalog source in your cluster.
+
+== Installing the Data Grid Operator
+
+The Data Grid Operator is installed via a `Subscription` resource, which defines the update channel and the desired version.
+
+=== Step 1: Create the Operator Subscription
+You can install the operator by applying a YAML manifest to the `openshift-operators` namespace. This approach allows you to control the installation channel and specify a starting CSV (ClusterServiceVersion).
+
+[source,yaml]
+----
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  labels:
+    operators.coreos.com/datagrid.openshift-operators: ""
+  name: datagrid
+  namespace: openshift-operators
+spec:
+  channel: stable
+  installPlanApproval: Manual
+  name: datagrid
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: datagrid-operator.v8.5.14
+----
+
+=== Step 2: Approve the Installation Plan
+Since the `installPlanApproval` is set to `Manual`, the operator will not install until you approve the `InstallPlan`.
+
+1. Check for the pending InstallPlan:
++
+[source,bash]
+----
+oc get installplan -n openshift-operators
+----
+
+2. Approve the plan by updating the `approved` field to `true`:
++
+[source,bash]
+----
+oc patch installplan <install-plan-name> -n openshift-operators -p '{"spec":{"approved":true}}' --type=merge
+----
+
+== Managing Operator Configuration and Labels
+
+When deploying the Data Grid Operator, you may need to apply specific metadata to ensure compatibility with your organization's logging or monitoring infrastructure.
+
+=== Applying Pod Target Labels
+Data Grid clusters deployed via the operator can be configured to propagate specific labels to the underlying pods. This is critical for integration with internal tracking systems.
+
+You define these in the `Infinispan` Custom Resource (CR) using the following annotation:
+`infinispan.org/operatorPodTargetLabels`
+
+Example:
+[source,yaml]
+----
+spec:
+  metadata:
+    annotations:
+      infinispan.org/operatorPodTargetLabels: "rht.comp,rht.comp_ver,rht.prod_name"
+----
+
+== Important Considerations
+
+* **Service Mesh Limitation:** Note that Service Mesh (Istio) injection is currently **not supported** for Data Grid Operator installations. Ensure your namespace is excluded from sidecar injection if using OpenShift Service Mesh.
+* **Environment Suitability:** While Helm charts are available for Data Grid, the **Operator** approach is recommended for production environments in OpenShift due to its ability to handle automated reconciliations and lifecycle management.
+* **Disconnected Environments:** If working in an air-gapped environment, ensure the Data Grid images are mirrored to your internal registry and that the `CatalogSource` points to your disconnected registry rather than the public `redhat-operators` source.

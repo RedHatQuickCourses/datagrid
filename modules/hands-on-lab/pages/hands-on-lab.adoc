@@ -1,0 +1,9 @@
+#  Hands-on Lab
+
+= Hands-on Lab
+
+The Hands-on Lab provides a practical environment to apply Data Grid management skills within an OpenShift 4 cluster. Participants perform the following tasks:
+
+* **Operator Deployment:** Installing the Data Grid Operator and managing its lifecycle, including version-specific installations and upgrades.
+* **Cluster Management:** Creating and configuring Infinispan cluster instances via Custom Resources.
+* **Operand Versioning:** Deploying specific Data Grid operand versions to ensure compatibility and operational consistency.

@@ -1,0 +1,94 @@
+#  Creating and configuring an Infinispan cluster instance
+
+= Creating and configuring an Infinispan cluster instance
+
+Once the Red Hat Data Grid (RHDP) Operator is installed, you manage the lifecycle of your data grid deployments using the `Infinispan` Custom Resource (CR). This API allows you to define the cluster's desired state, including resource constraints, replicas, and specific runtime configurations.
+
+== Understanding the Infinispan Custom Resource
+The `Infinispan` resource acts as the primary interface for provisioning and managing Data Grid clusters. When you create this resource, the Operator automatically handles the provisioning of the necessary stateful sets, services, and configuration maps required to run the grid.
+
+=== Key Configuration Parameters
+When defining your cluster, you can control several critical aspects of the deployment:
+
+*   **Replicas**: Defines the number of pods in the cluster.
+*   **Resources**: Specifies `cpu` and `memory` limits for the containers.
+*   **Extra JVM Options**: Allows for passing custom Java properties to the Data Grid runtime via the `extraJvmOpts` field.
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v2alpha1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 2
+  container:
+    cpu: "1000m"
+    memory: "1Gi"
+    extraJvmOpts: "-Djava.property=me"
+----
+
+== Hands-on Lab: Provisioning the Cluster
+
+In this lab, you will deploy a basic Infinispan cluster instance.
+
+=== Step 1: Create the Infinispan CR
+Create a file named `infinispan-cluster.yaml` and apply the following configuration to your namespace:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v2alpha1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 2
+  container:
+    cpu: "1000m"
+    memory: "1Gi"
+----
+
+Apply the configuration using the OpenShift CLI:
+
+[source,bash]
+----
+oc apply -f infinispan-cluster.yaml
+----
+
+=== Step 2: Verify Cluster Status
+Check the status of the operator-managed pods to ensure the cluster is coming online:
+
+[source,bash]
+----
+oc get pods -l app=infinispan-pod
+----
+
+You should see two pods initialized according to the replica count defined in the spec.
+
+=== Step 3: Defining a Cache via API
+Once the cluster is in a `Running` state, you can extend the configuration by creating `Cache` resources. Use the following YAML to create a distributed cache associated with your cluster:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v2alpha1
+kind: Cache
+metadata:
+  name: example-cache
+spec:
+  clusterName: example-infinispan
+  name: mycache
+  template: "<distributed-cache />"
+----
+
+Apply the cache configuration:
+
+[source,bash]
+----
+oc apply -f example-cache.yaml
+----
+
+== Important Operational Considerations
+
+*   **Service Mesh**: Please note that Service Mesh injection is currently **not supported** for Data Grid Operator installations. Ensure your namespace is not labeled for automatic sidecar injection to avoid compatibility issues.
+*   **Topology Constraints**: You can influence pod placement by applying labels. For example, to ensure high availability, ensure your configuration aligns with standard Kubernetes `topologyKey` requirements (e.g., `kubernetes.io/hostname`) to distribute replicas across different nodes.
+*   **API Evolution**: Always verify the `apiVersion` matches your Operator version (e.g., `v2alpha1`) to ensure all features are correctly mapped by the CRD.

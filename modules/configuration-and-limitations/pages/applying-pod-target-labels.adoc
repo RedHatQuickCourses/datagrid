@@ -1,0 +1,89 @@
+#  Applying pod target labels
+
+= Applying Pod Target Labels
+
+In Red Hat Data Grid (RHDG) deployments on OpenShift, managing how specific infrastructure components (such as Service Mesh sidecars) interact with your Data Grid pods is critical. Applying pod target labels allows you to inject custom metadata or trigger specific sidecar behaviors directly onto the pods managed by the Data Grid Operator.
+
+== Understanding Pod Target Annotations
+
+The Data Grid Operator provides an API-driven approach to configure pod-level settings via the `Infinispan` Custom Resource (CR). When you need to integrate your cluster with advanced OpenShift networking features—like OpenShift Service Mesh (Istio)—you must ensure the sidecar proxy is injected into the Data Grid operand pods.
+
+Because the Data Grid Operator manages the lifecycle of these pods, you cannot manually label them using `oc label pod`. Instead, you define these settings within the `spec.service.container.annotations` or globally via `infinispan.org/podTargetAnnotations` in the CR metadata.
+
+== Configuration Implementation
+
+To ensure pods are correctly identified or modified by external controllers (such as the Service Mesh Control Plane), you apply the required labels or annotations within the `Infinispan` custom resource.
+
+=== Example: Enabling Service Mesh Injection
+To enable sidecar injection, you apply the `sidecar.istio.io/inject` annotation. Add the following to your `Infinispan` resource:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+  annotations:
+    infinispan.org/podTargetAnnotations: "sidecar.istio.io/inject"
+spec:
+  service:
+    type: DataGrid
+  container:
+    extraJvmOpts: "-Xmx1G"
+  # Define the annotation values to be applied to pods
+  # Note: The operator propagates these to the created pods
+----
+
+When the Operator reconciles this resource, it ensures that every Data Grid pod created as part of the cluster receives these specific annotations, allowing the `istio-proxy` sidecar to be injected automatically.
+
+== Hands-on Lab: Applying and Verifying Labels
+
+In this lab, you will configure an existing Data Grid cluster to support Service Mesh sidecar injection.
+
+=== Step 1: Update the Infinispan CR
+Modify your existing `Infinispan` CR to include the necessary annotations for sidecar injection.
+
+1. Edit your CR:
++
+[source,bash]
+----
+oc edit infinispan example-infinispan
+----
+
+2. Ensure the metadata and spec include the target annotations:
++
+[source,yaml]
+----
+metadata:
+  annotations:
+    infinispan.org/podTargetAnnotations: "sidecar.istio.io/inject"
+    sidecar.istio.io/inject: "true"
+----
+
+=== Step 2: Verify Instrumentation
+Once the Operator reconciles the changes, the pods will restart or be patched. Verify that the two containers (the Data Grid container and the Istio proxy container) are present in your pods.
+
+1. Check the pod status:
++
+[source,bash]
+----
+oc get pod -l app=infinispan-pod
+----
+
+2. Verify the presence of the sidecar container:
++
+[source,bash]
+----
+oc get pod <pod-name> -o jsonpath='{.spec.containers[*].name}'
+# Output should list both the Data Grid container and 'istio-proxy'
+----
+
+=== Troubleshooting Tip
+If the pods do not show the injected sidecar, check the `ServiceMeshMemberRoll` (SMMR) status to ensure your namespace is correctly configured for the mesh:
+
+[source,bash]
+----
+oc get smmr -n istio-system default -o yaml
+----
+
+Ensure the `configuredMembers` list includes your project namespace. If the namespace is missing, the control plane will ignore the pod target labels, and the sidecar will not be injected.

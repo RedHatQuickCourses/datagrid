@@ -1,0 +1,85 @@
+#  Provisioning Data Grid clusters using Operator APIs
+
+= Provisioning Data Grid Clusters Using Operator APIs
+
+The Red Hat Data Grid (RHDG) Operator simplifies the lifecycle management of data clusters on OpenShift by leveraging Custom Resource Definitions (CRDs). By interacting with these APIs, you move from manual configuration to a declarative model, allowing OpenShift to reconcile the state of your cluster automatically.
+
+== Understanding the Infinispan Custom Resource
+The primary API for provisioning a cluster is the `Infinispan` Custom Resource (CR). When you create an instance of this resource, the Operator interprets the specification and triggers the creation of the underlying OpenShift resources (Deployments, Services, Routes, and ConfigMaps).
+
+Key components within the `Infinispan` spec include:
+*   **replicas**: The number of pods to deploy in the cluster.
+*   **image**: The specific container image version for the Data Grid operand.
+*   **service**: Configuration for the network exposure (e.g., LoadBalancer, ClusterIP, or Route).
+*   **security**: Authentication and encryption settings for the cluster.
+
+== Provisioning Workflow
+To provision a cluster, you define a YAML manifest that represents your desired state. The Operator watches for these manifests and manages the cluster lifecycle accordingly.
+
+[source,yaml]
+----
+apiVersion: infinipan.org/v1
+kind: Infinispan
+metadata:
+  name: example-datagrid
+spec:
+  replicas: 3
+  image: registry.redhat.io/datagrid/datagrid-8-rhel8:latest
+  service:
+    type: DataGrid
+  security:
+    endpointAuthentication: true
+----
+
+== Hands-on Lab: Provisioning a Data Grid Cluster
+
+In this lab, you will deploy a basic Data Grid cluster using the Operator API.
+
+### Prerequisites
+*   An OpenShift cluster with the Data Grid Operator installed via OLM.
+*   `oc` CLI authenticated with `cluster-admin` or project-level administrative rights.
+
+### Step 1: Create the Infinispan CR
+Create a file named `datagrid-cluster.yaml` with the following content:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: my-dg-cluster
+spec:
+  replicas: 2
+  image: registry.redhat.io/datagrid/datagrid-8-rhel8:latest
+  service:
+    type: DataGrid
+----
+
+Apply the configuration to your project:
+[source,bash]
+----
+oc apply -f datagrid-cluster.yaml
+----
+
+### Step 2: Verify Cluster Status
+Monitor the status of your cluster. The Operator will update the `status` field of the CR as the pods are provisioned.
+
+[source,bash]
+----
+oc get infinispan my-dg-cluster -o yaml
+----
+
+Look for the `conditions` section in the output to confirm that the `Ready` status is `True`.
+
+### Step 3: Inspect Managed Resources
+Verify that the Operator has successfully created the underlying OpenShift objects:
+
+[source,bash]
+----
+oc get pods -l app=datagrid-operator,infinispan_cr=my-dg-cluster
+----
+
+== Key Configuration Considerations
+*   **Declarative Updates**: To scale your cluster, simply modify the `replicas` field in the `Infinispan` CR and re-apply it. The Operator will perform a rolling update to match the new desired replica count.
+*   **Labeling**: You can apply custom labels to your cluster pods by using the `spec.podTemplate` configuration within the CR. This is useful for integration with monitoring tools or custom network policies.
+*   **Service Mesh Interaction**: If using Service Mesh, ensure the `Infinispan` CR includes the necessary annotations for sidecar injection. Note that while Service Mesh integration is possible, specific configurations may vary based on the Data Grid version; always refer to the specific Operator version documentation.

@@ -1,0 +1,54 @@
+#  Addressing Service Mesh injection limitations
+
+= Addressing Service Mesh Injection Limitations
+
+When integrating Red Hat Data Grid with Red Hat OpenShift Service Mesh (OSSM), you must account for specific sidecar injection behaviors and limitations. Because Data Grid clusters often require stable, high-performance networking for cross-site replication and cluster discovery, improper sidecar injection can lead to connectivity failures or unexpected latency.
+
+== Understanding Injection Constraints
+
+In OSSM environments, the injection of the `istio-proxy` sidecar is managed differently depending on the version of the Service Mesh in use.
+
+*   **OSSM 2.x Limitations:** Sidecar injection relies on the combination of `ServiceMeshMemberRoll` (SMMR) and pod annotations. If a Data Grid cluster is deployed in a namespace included in the SMMR, the control plane will attempt to inject proxies into all pods. This can conflict with Data Grid's internal JGroups discovery protocols if the proxy is not correctly configured to handle cluster traffic.
+*   **OSSM 3.x Considerations:** This version moves toward revision-based injection using labels. Since Data Grid pods require direct communication for clustering, you may need to exclude the Data Grid pods from the mesh or ensure the `DiscoverySelector` is configured to ignore the specific Data Grid stateful set components to avoid unnecessary overhead.
+
+== Service Mesh Injection for Data Grid
+
+To successfully deploy Data Grid within a Service Mesh environment, follow these architectural best practices to mitigate injection limitations.
+
+=== 1. Annotations and Exclusions
+If you need to disable sidecar injection for specific Data Grid pods (e.g., to troubleshoot performance or connectivity), you can apply the following annotation to the Data Grid `Infinispan` Custom Resource (CR) spec:
+
+[source,yaml]
+----
+spec:
+  serviceContainer:
+    # Use this to explicitly opt-out of injection if the namespace is in the SMMR
+    annotations:
+      sidecar.istio.io/inject: "false"
+----
+
+=== 2. Handling Service Mesh 2.x Injection
+When using OSSM 2.x, the presence of the `istio-proxy` can interfere with the Data Grid cluster's JGroups traffic. To resolve this:
+
+*   **Protocol Mismatch:** Ensure that the port used for JGroups clustering is not being intercepted by the proxy in a way that disrupts the cluster formation. 
+*   **Traffic Management:** If you require Data Grid to be part of the mesh for application-to-grid communication but want to keep cluster communication direct, use `Sidecar` resources in Istio to restrict the egress/ingress traffic profiles for the Data Grid pods to only the necessary services.
+
+=== 3. Addressing Deployment-Specific Limitations
+Depending on how you deployed Data Grid, the method for applying these settings varies:
+
+*   **Operator-based Deployment:** Apply the injection settings directly within the `Infinispan` Custom Resource spec under the `podTemplate` or `serviceContainer` sections.
+*   **Helm-based Deployment:** You must modify the `StatefulSet` template provided by the Helm chart. Add the `sidecar.istio.io/inject: "false"` annotation to the `spec.template.metadata.annotations` block.
+
+== Troubleshooting Tips
+
+If your Data Grid cluster is failing to form nodes while inside an OSSM-managed namespace, consider these common diagnostic steps:
+
+1.  **Check Sidecar Status:** Verify if the `istio-proxy` is present in your Data Grid pod using `oc get pods <pod-name> -o jsonpath='{.spec.containers[*].name}'`. If you see two containers (the app and the proxy), the sidecar is active.
+2.  **Review Proxy Logs:** If communication between cluster members is failing, check the envoy logs:
+    `oc logs <pod-name> -c istio-proxy`
+3.  **Discovery Protocol:** If using JGroups with Kubernetes DNS discovery, ensure the Service Mesh is not rewriting the DNS lookups in a way that prevents the Data Grid pods from resolving their peers.
+
+[NOTE]
+====
+For high-performance Data Grid clusters, it is highly recommended to evaluate if the cluster nodes truly require being "in the mesh." Often, the best architectural approach is to keep the Data Grid cluster outside the Service Mesh and use the mesh only for the client applications that consume the grid data.
+====

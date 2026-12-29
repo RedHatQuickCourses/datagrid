@@ -1,0 +1,72 @@
+#  Implementing custom settings for Data Grid clusters
+
+= Implementing Custom Settings for Data Grid Clusters
+
+When deploying Red Hat Data Grid on OpenShift via the Operator, you can tailor your cluster's behavior to meet specific performance, security, and infrastructure requirements. Customization is primarily handled by modifying the `Infinispan` Custom Resource (CR) manifest.
+
+== Key Customization Areas
+
+Managing a Data Grid cluster involves more than just basic provisioning; it requires fine-tuning the `Infinispan` specification to match your workload's needs.
+
+=== Pod Placement and Labels
+You can control pod placement and resource association by applying metadata and labels to your Data Grid pods. This is critical for scheduling policies and integrating with cluster logging or monitoring systems.
+
+*   **Target Labels:** By defining `podTemplate` sections within the `Infinispan` CR, you can inject labels and annotations that the Operator will propagate to the resulting `StatefulSet` pods.
+*   **Affinity and Anti-affinity:** To ensure high availability, use the `spec.affinity` field to configure `podAntiAffinity`. This forces OpenShift to distribute Data Grid pods across different nodes, preventing a single point of failure during node maintenance.
+
+=== Resource Allocation and Scaling
+While the Operator manages the lifecycle, you must define the resource footprint for the cluster components:
+
+*   **Infinispan Pods:** Define `cpu` and `memory` limits and requests. If your deployment handles a high volume of `Cache` Custom Resources, consider increasing the resources for the "Config Listener" (tattletale) pod to ensure smooth bidirectional reconciliation.
+*   **Router Pods:** For clusters utilizing Cross-Site replication, ensure the router pods are allocated sufficient bandwidth and CPU resources to handle cross-cluster traffic.
+
+== Handling Deployment Limitations
+
+It is essential to be aware of the architectural constraints when applying custom configurations:
+
+*   **Service Mesh Injection:** Currently, Service Mesh injection (Istio/Maistra sidecars) is **not supported** for Data Grid Operator installations. Avoid attempting to inject proxies into the Data Grid pod specifications, as this can lead to unstable networking and connectivity failures between cluster members.
+*   **Config Listener Scalability:** When managing a large number of Cache CRs, the Config Listener pod may experience load spikes. Monitor these pods closely and adjust resource requests/limits as necessary to prevent configuration drift.
+
+== Configuration Example: Customizing the Infinispan CR
+
+The following snippet demonstrates how to apply custom labels and resource constraints within an `Infinispan` CR.
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: example-datagrid
+spec:
+  replicas: 3
+  podTemplate:
+    metadata:
+      labels:
+        environment: production
+        tier: backend
+    spec:
+      containers:
+        - name: infinispan
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app: infinispan
+            topologyKey: "kubernetes.io/hostname"
+----
+
+== Best Practices for Custom Settings
+
+1.  **Iterative Updates:** Always apply changes to the `Infinispan` CR using `oc edit` or by updating your GitOps repository. The Operator will automatically reconcile the state and perform a rolling update if the changes affect the `StatefulSet` template.
+2.  **Monitor Reconciliation:** After applying custom settings, use `oc get infinispan -o yaml` to verify that the `status.conditions` reflect a healthy cluster state.
+3.  **Use Helm vs. Operator:** While the Operator is ideal for lifecycle management, if your specific environment requires advanced manual configurations that conflict with the Operator's reconciliation loop, evaluate if a Helm chart deployment provides the necessary flexibility for your specific use case.

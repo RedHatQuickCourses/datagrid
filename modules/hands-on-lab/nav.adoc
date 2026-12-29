@@ -1,0 +1,5 @@
+* xref:hands-on-lab.adoc[]
+** xref:deploying-the-data-grid-operator-in-an-openshift-cluster.adoc[]
+** xref:creating-and-configuring-an-infinispan-cluster-instance.adoc[]
+** xref:upgrading-the-data-grid-operator-to-a-specific-version.adoc[]
+** xref:deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.adoc[]

@@ -1,0 +1,68 @@
+#  Deploying a Data Grid Operator with a specific Data Grid Operand version
+
+= Deploying a Data Grid Operator with a specific Data Grid Operand version
+
+Since the release of Data Grid 8.4.0, the Data Grid Operator has evolved from a one-to-one mapping (one Operator version to one Operand version) to a more flexible model. The Operator can now manage multiple Data Grid Operand versions, allowing for greater versatility in heterogeneous cluster environments.
+
+== Technical Explanation
+
+In previous versions (pre-8.4.0), the Operator version was tightly coupled to the Data Grid software version it deployed. Starting with Data Grid 8.4+, the Operator includes metadata that allows it to pull and manage specific Operand images. This is handled through the `Infinispan` Custom Resource (CR).
+
+When you define your `Infinispan` CR, the Operator inspects the `version` field. If that version is supported by the installed Operator, it triggers the deployment of the corresponding Java process.
+
+*   **Operator Channels:** The CatalogSource defines channels (e.g., `8.2.x`, `8.3.x`, `8.4.x`, `stable`). Choosing a channel determines which Operator updates you receive.
+*   **Operand Versioning:** The `version` field in the `Infinispan` CR allows you to pin the cluster to a specific minor or patch release of the Data Grid software, independent of the Operator's own lifecycle (within the bounds of the Operator's compatibility).
+
+== Hands-on Lab: Deploying a Specific Operand Version
+
+This lab assumes you have the Data Grid Operator installed via OLM in your OpenShift namespace.
+
+=== Step 1: Verify Available Operand Versions
+Before deploying, check which versions the Operator can support by inspecting the `ClusterServiceVersion` (CSV) in your namespace.
+
+[source,bash]
+----
+oc get csv -n openshift-operators -l operators.coreos.com/datagrid-operator.openshift-operators="" -o yaml | grep -A 20 "alm-examples"
+----
+
+=== Step 2: Create the Infinispan Custom Resource
+To deploy a specific Data Grid version (e.g., 8.4.0), you must explicitly define the `version` field in your `Infinispan` resource manifest.
+
+Create a file named `datagrid-cluster.yaml`:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v2
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 3
+  version: "8.4.0" # <1>
+  service:
+    type: DataGrid
+----
+<1> The `version` field instructs the Operator to deploy the specific Operand container image associated with Data Grid 8.4.0.
+
+=== Step 3: Apply the Configuration
+Apply the resource to your project:
+
+[source,bash]
+----
+oc apply -f datagrid-cluster.yaml -n <your-namespace>
+----
+
+=== Step 4: Verify the Deployment
+Monitor the status of your cluster to ensure the Operator has successfully reconciled the specific Operand version:
+
+[source,bash]
+----
+oc get infinispan example-infinispan -n <your-namespace> -o jsonpath='{.status.version}'
+oc get pods -l app=infinispan-pod -n <your-namespace>
+----
+
+The `status.version` output should match the version specified in your YAML, confirming that the Operator has pulled the correct image for the requested Data Grid Operand.
+
+== Troubleshooting Tips
+*   **Invalid Version:** If you specify a version that is not contained within the Operator's bundle, the Operator will report a `Failed` condition in the `Infinispan` CR status. Check the Operator logs via `oc logs deployment/datagrid-operator-controller-manager` for details.
+*   **Compatibility:** Always refer to the Red Hat Data Grid documentation to ensure your chosen Operator channel supports the desired Operand version.

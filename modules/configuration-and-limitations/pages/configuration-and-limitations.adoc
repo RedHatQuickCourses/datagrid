@@ -1,0 +1,13 @@
+#  Configuration and Limitations
+
+= Configuration and Limitations
+
+Effective Data Grid cluster management on OpenShift requires careful tuning to balance performance and resource utilization:
+
+* **Custom Settings**: Implement cluster-specific configurations through API definitions, including custom pod target labels.
+* **Resource Optimization**: 
+    * Utilize **Guaranteed Quality of Service (QoS)** by setting pod resource requests equal to limits for production-critical workloads.
+    * Ensure JVM parameters are defined at runtime (e.g., `extraJvmOpts`) rather than build time to maintain flexibility.
+    * Right-size container resources to accommodate JVM heap and off-heap requirements, as the JVM remains inelastic once initialized.
+* **Service Mesh Integration**: Be aware of specific deployment limitations when injecting Data Grid clusters into a Service Mesh environment.
+* **Lifecycle Management**: Manage version-specific installations and upgrades, ensuring compatibility between the Data Grid Operator and the underlying Operand versions.

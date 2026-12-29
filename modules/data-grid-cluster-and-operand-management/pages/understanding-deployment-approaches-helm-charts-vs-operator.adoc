@@ -1,0 +1,53 @@
+#  Understanding deployment approaches: Helm charts vs. Operator
+
+= Understanding deployment approaches: Helm charts vs. Operator
+
+When deploying Red Hat Data Grid on OpenShift 4, administrators must choose between two primary mechanisms: the **Data Grid Operator** and **Helm charts**. While both methods can successfully provision a Data Grid instance, they serve different operational philosophies and scaling requirements.
+
+== Data Grid Operator
+
+The Data Grid Operator is the recommended approach for most OpenShift environments. It utilizes the Kubernetes Operator pattern to automate the lifecycle management of your Data Grid clusters.
+
+*   **Lifecycle Automation:** The Operator acts as a controller that monitors the `Infinispan` Custom Resource (CR). It reconciles the state of your cluster, handling tasks like automated upgrades, patching, and configuration management.
+*   **API-Driven:** Configuration is managed via standard YAML manifests, allowing for seamless integration with GitOps workflows (e.g., ArgoCD).
+*   **Advanced Features:** The Operator natively handles complex features like cross-site replication and cache configuration via dedicated Custom Resources.
+
+=== Scaling Considerations for the Operator
+When operating at scale, the Operator architecture requires specific resource tuning:
+
+*   **Data Grid Operator Pod:** As the central controller, it tracks every `Infinispan` and `Cache` CR. If you are managing a large fleet of clusters, ensure the Operator pod has sufficient CPU and memory.
+*   **Router Pod:** Necessary for cross-site communication; tune this pod specifically when your cross-site traffic increases.
+*   **Config Listener ("Tattletale"):** This component monitors your YAML configurations for changes. If you maintain a high number of Cache CRs, increase the resources allocated to this pod to ensure efficient bidirectional reconciliation.
+
+== Helm Charts
+
+Helm charts provide a templated approach to packaging Data Grid applications. They are best suited for environments that require strict control over every resource generated or where legacy deployment pipelines are already entrenched.
+
+*   **Imperative Control:** Helm provides a snapshot of the resources at the time of installation. While updates can be performed via `helm upgrade`, the ongoing reconciliation loop provided by the Operator is absent.
+*   **Granular Resource Management:** With Helm, you are responsible for defining the scalability of the application at the container level. 
+
+=== Scaling Considerations for Helm
+When using Helm charts, resource allocation is tied directly to the application's activity:
+
+*   **Container Scaling:** If your application utilizes many socket listeners (such as memcached), you must manually increase the resource requests and limits for the Infinispan pod containers. 
+*   **Manual Overhead:** Unlike the Operator, which monitors state continuously, Helm requires the administrator to track and adjust resource requirements as the cluster workload changes.
+
+== Summary Comparison
+
+| Feature | Data Grid Operator | Helm Charts |
+| :--- | :--- | :--- |
+| **Operational Model** | Declarative (Reconciliation loop) | Imperative (Templated manifest) |
+| **Maintenance** | Automated (Upgrades/Updates) | Manual (`helm upgrade`) |
+| **Best For** | Production clusters, large-scale automation | Legacy integration, specific resource control |
+| **Scaling** | Addressed via CR tuning | Addressed via manual container sizing |
+
+== Selection Guidance
+
+In most OpenShift 4 deployments, the **Data Grid Operator** is the preferred choice because it reduces operational overhead and provides robust health monitoring and lifecycle management. 
+
+Choose **Helm charts** only if your organization has a strictly defined Helm-based deployment standard or if you require total isolation of the deployment process from the OpenShift cluster's control plane. 
+
+[NOTE]
+====
+When deploying with Service Mesh, ensure you apply the necessary annotations. If using the Operator, these are applied to the `Infinispan` Custom Resource; if using Helm, apply them to the `StatefulSet` created by the Helm release.
+====

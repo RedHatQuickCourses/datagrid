@@ -1,0 +1,12 @@
+#  Data Grid Operator Deployment
+
+= Data Grid Operator Deployment
+
+The Data Grid Operator simplifies cluster lifecycle management on OpenShift by leveraging the Operator Lifecycle Manager (OLM). Deployment follows a standardized workflow to ensure consistent installation and version control.
+
+Key aspects include:
+
+* **OLM Integration:** Utilizes CatalogSources and subscription channels to fetch and manage Operator bundles, facilitating automated installations and seamless upgrades.
+* **Disconnected Environments:** Supports deployments in restricted networks by mirroring necessary images and index catalogs to a local registry.
+* **Configuration Management:** Uses `Subscription` resources to define specific update channels, approval strategies, and target versions.
+* **Customization:** Allows for the application of metadata, operator labels, and specific configurations to meet organizational standards and infrastructure requirements.

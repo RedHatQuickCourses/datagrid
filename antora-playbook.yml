@@ -1,6 +1,6 @@
 site:
-  title: FIXME Course Title
-  start_page: REPLACEREPONAME::index.adoc
+  title:  Data Grid installation and usage in Openshift 4
+  start_page: datagrid::index.adoc
 
 antora:
   extensions:

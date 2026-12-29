@@ -1,0 +1,5 @@
+* xref:data-grid-cluster-and-operand-management.adoc[]
+** xref:creating-the-infinispan-custom-resource.adoc[]
+** xref:provisioning-data-grid-clusters-using-operator-apis.adoc[]
+** xref:defining-cache-configurations-via-apis.adoc[]
+** xref:understanding-deployment-approaches-helm-charts-vs-operator.adoc[]

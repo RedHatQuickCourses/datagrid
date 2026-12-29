@@ -1,0 +1,75 @@
+#  Defining Cache configurations via APIs
+
+= Defining Cache Configurations via APIs
+
+When managing Data Grid clusters on OpenShift, the `Cache` Custom Resource (CR) is the primary API used to define and manage cache structures. By leveraging the `infinispan.org/v2alpha1` API, you can declaratively define cache templates, ensuring consistency across your environment.
+
+== Technical Explanation
+
+In Data Grid, a `Cache` CR allows you to configure individual caches that belong to a specific `Infinispan` cluster. The Operator reconciles these resources and pushes the configuration into the running Data Grid nodes via the Infinispan management API.
+
+### Key Components of the Cache API
+The `Cache` resource contains two primary sections:
+*   **`clusterName`**: Links the cache configuration to a specific Data Grid instance deployed in the same namespace.
+*   **`template`**: An XML string that defines the cache properties (e.g., locking modes, expiration, persistence, or clustering strategies like `distributed-cache`).
+
+[IMPORTANT]
+====
+Avoid using deprecated cache configurations. When defining the `template` field, ensure you are utilizing current Infinispan XML schema versions compatible with your operator version. Always validate that your `template` XML matches the requirements of the Infinispan server version to prevent reconciliation errors.
+====
+
+== Hands-on Lab: Deploying a Distributed Cache
+
+In this activity, you will create a specific `Cache` resource to instantiate a distributed cache within an existing `Infinispan` cluster.
+
+### Prerequisites
+*   An existing Data Grid cluster named `example-infinispan`.
+*   Cluster-admin or project-admin access to the OpenShift namespace.
+
+### Step 1: Create the Cache Configuration
+Create a YAML file named `distributed-cache.yaml` with the following content:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v2alpha1
+kind: Cache
+metadata:
+  name: my-distributed-cache
+spec:
+  clusterName: example-infinispan <1>
+  name: mycache <2>
+  template: | <3>
+    <distributed-cache name="mycache">
+      <memory>
+        <off-heap size="100" unit="MB"/>
+      </memory>
+      <expiration interval="5000" lifespan="60000"/>
+    </distributed-cache>
+----
+<1> The target cluster identifier.
+<2> The internal name of the cache within the Infinispan cluster.
+<3> The XML configuration defining memory limits and expiration policies.
+
+### Step 2: Apply the Resource
+Apply the configuration to your OpenShift cluster:
+
+[source,bash]
+----
+oc apply -f distributed-cache.yaml
+----
+
+### Step 3: Verify Deployment
+Check the status of the Cache resource to ensure the Operator has successfully reconciled the configuration:
+
+[source,bash]
+----
+oc get cache my-distributed-cache -o yaml
+----
+
+Look for the `status` section in the output. A successful deployment will reflect the status as `Ready`.
+
+== Best Practices for Cache APIs
+
+*   **Memory Management**: As per resource guidelines, ensure your `off-heap` allocation does not exceed 80% of the total pod memory. Always reserve heap space for state transfer operations.
+*   **Resource Sizing**: Ensure the underlying `Infinispan` cluster has sufficient CPU (at least 2-3 CPUs) to handle the management of new cache configurations without timing out during the registration process.
+*   **Configuration Validation**: Use the `oc explain cache.spec` command to view the full schema of the Cache API for your specific version, ensuring all mandatory fields are correctly populated.

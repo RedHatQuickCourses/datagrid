@@ -1,22 +1,27 @@
-= An Example Quick Course
+=  Data Grid installation and usage in Openshift 4
 :navtitle: Home
 
 == Introduction
 
-Course Title: Course title FIXME
+Course Title:  Data Grid installation and usage in Openshift 4
 
 Description:
 Course description FIXME
 
-Duration: pass:[<span class="course-total-duration" aria-live="polite">…</span>]
+Duration: FIXME hours
 
-== Objectives
+== Topics covered in this course
 
-On completing this course, you should be able to:
 
-* Observable, measurable objective...
-* Observable, measurable objective...
-* Observable, measurable objective...
+*  Data Grid Operator Deployment
+
+*  Data Grid Cluster and Operand Management
+
+*  Configuration and Limitations
+
+*  Hands-on Lab
+
+
 
 == Prerequisites
 

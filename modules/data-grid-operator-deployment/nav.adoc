@@ -1,0 +1,5 @@
+* xref:data-grid-operator-deployment.adoc[]
+** xref:installing-the-data-grid-operator-via-olm.adoc[]
+** xref:managing-operator-subscriptions-and-channels.adoc[]
+** xref:handling-installation-in-disconnected-environments.adoc[]
+** xref:configuring-operator-labels-and-metadata.adoc[]

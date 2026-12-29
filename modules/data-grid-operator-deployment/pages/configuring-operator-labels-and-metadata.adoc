@@ -1,0 +1,94 @@
+#  Configuring Operator labels and metadata
+
+= Configuring Operator labels and metadata
+
+In Red Hat Data Grid, managing metadata is critical for observability, auditing, and organizational governance. Labels provide a powerful mechanism to organize and categorize your Data Grid resources within an OpenShift environment. By applying consistent labels to the Data Grid Operator and its associated Operands (the `Infinispan` custom resources), you enable integration with centralized logging, monitoring, and billing systems.
+
+== Understanding Labels and Metadata in Data Grid
+
+When deploying Data Grid on OpenShift, metadata serves two primary purposes:
+
+1.  **Organizational Tagging:** Allows administrators to track resource ownership, product versions, and cost centers (e.g., `rht.prod_name`, `rht.comp_ver`).
+2.  **Operational Directives:** Certain labels and annotations are consumed by the Data Grid Operator to influence pod behavior, such as targeting specific node groups or enabling monitoring features.
+
+=== Key Metadata Components
+
+*   **Labels:** Key-value pairs used for filtering and selection. In Data Grid, these are often used for Kubernetes resource identification and Service Mesh interaction.
+*   **Annotations:** Non-identifying metadata used for tools or libraries to store diagnostic or configuration information. For example, `infinispan.org/monitoring: "true"` explicitly tells the Operator to configure the infrastructure for monitoring.
+
+== Configuring Operator Pod Target Labels
+
+A critical configuration requirement is the `operatorPodTargetLabels` setting. This annotation allows you to propagate specific labels from the `Infinispan` Custom Resource (CR) down to the underlying pods managed by the Data Grid Operator. This is essential for ensuring that security policies or monitoring scrapers can identify the pods.
+
+=== Example Configuration
+
+The following `Infinispan` resource demonstrates how to apply metadata for both organizational tracking and Operator directives:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: example-infinispan-realm
+  namespace: dg-custom-realm
+  annotations:
+    infinispan.org/monitoring: "true"
+    infinispan.org/operatorPodTargetLabels: rht.comp,rht.comp_ver
+  labels:
+    rht.comp: Data_Grid
+    rht.comp_ver: 8.5.3
+    rht.prod_name: Red_Hat_Runtimes
+spec:
+  # ... configuration details
+----
+
+[NOTE]
+====
+When defining `operatorPodTargetLabels`, you must list the keys existing in the `metadata.labels` section that you wish to have injected into the final application pods.
+====
+
+== Hands-on Activity: Applying Metadata to a Data Grid Cluster
+
+This activity guides you through updating your existing Data Grid instance with production-standard metadata.
+
+**Prerequisites:**
+* An active OpenShift cluster.
+* Data Grid Operator installed.
+* An existing `Infinispan` CR named `example-infinispan-realm`.
+
+**Steps:**
+
+1.  **Retrieve current configuration:**
+    Check your current resource to verify the existing labels.
+    [source,bash]
+    ----
+    oc get infinispan example-infinispan-realm -o yaml
+    ----
+
+2.  **Edit the Resource:**
+    Open the resource for editing:
+    [source,bash]
+    ----
+    oc edit infinispan example-infinispan-realm
+    ----
+
+3.  **Apply Metadata:**
+    Update the `metadata` block to include organizational labels and the `operatorPodTargetLabels` annotation. Ensure the labels you wish to propagate are explicitly named in the annotation value:
+    [source,yaml]
+    ----
+    metadata:
+      annotations:
+        infinispan.org/operatorPodTargetLabels: rht.comp,rht.comp_ver
+      labels:
+        rht.comp: Data_Grid
+        rht.comp_ver: 8.5.3
+    ----
+
+4.  **Verify Propagation:**
+    After saving, check the pods created by the operator to ensure the labels have been applied to the pods:
+    [source,bash]
+    ----
+    oc get pods -l rht.comp=Data_Grid
+    ----
+
+If configured correctly, the pods associated with your Data Grid cluster will now carry the metadata required for your organizational tracking and monitoring systems.

@@ -1,0 +1,84 @@
+#  Upgrading the Data Grid Operator to a specific version
+
+= Upgrading the Data Grid Operator to a Specific Version
+
+Upgrading the Data Grid Operator within OpenShift allows you to leverage new features, security patches, and enhanced operand management. Because the Data Grid Operator is managed via the OpenShift Operator Lifecycle Manager (OLM), upgrades are handled by modifying the subscription associated with the operator.
+
+== Understanding Upgrade Channels
+
+Data Grid provides multiple upgrade channels (e.g., `8.2.x`, `8.3.x`, `8.4.x`, `stable`). Choosing a specific channel determines the update path for your operator. 
+
+*   **Stable Channel:** Provides automatic updates to the latest generally available version.
+*   **Version-Specific Channels (e.g., `8.4.x`):** Pins the operator to a specific major/minor release stream, preventing unintended upgrades to newer major versions.
+
+[TIP]
+====
+When performing an upgrade, always review the release notes to verify compatibility between the current Data Grid Operand (the actual cluster) and the newer Operator version.
+====
+
+== Hands-on Lab: Upgrading the Data Grid Operator
+
+This lab demonstrates how to transition from one version to another by updating the subscription channel in your OpenShift project.
+
+=== Prerequisites
+*   An existing Data Grid Operator installed via OLM.
+*   `oc` CLI authenticated with `cluster-admin` or appropriate namespace permissions.
+
+=== Step 1: Check Current Subscription
+Verify the current channel and installed CSV (ClusterServiceVersion) to understand your starting point.
+
+[source,bash]
+----
+oc get subscription -n openshift-operators | grep datagrid
+----
+
+=== Step 2: Update the Subscription Channel
+To upgrade to a specific version (for example, moving from the `8.3.x` stream to the `8.4.x` stream), you must modify the `channel` field in the Subscription object.
+
+1. Edit the subscription:
+[source,bash]
+----
+oc edit subscription datagrid-operator -n openshift-operators
+----
+
+2. Locate the `spec.channel` field and update it to the desired version stream:
+[source,yaml]
+----
+spec:
+  channel: 8.4.x
+  name: datagrid-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+----
+
+3. Save and exit the editor. OLM will detect the change and begin the reconciliation process.
+
+=== Step 3: Monitor the Upgrade Process
+The Operator will automatically roll out the new version. You can track the progress by watching the CSV status.
+
+[source,bash]
+----
+# Check if the new CSV is appearing
+oc get csv -n openshift-operators | grep datagrid
+
+# Watch the status transition to "Succeeded"
+oc get csv -n openshift-operators -w
+----
+
+=== Step 4: Verify Operand Compatibility
+After the operator upgrade is successful, ensure your Data Grid cluster (the Operand) is responding correctly.
+
+[source,bash]
+----
+# Verify the Infinispan Custom Resource status
+oc get infinispan -n <your-namespace>
+----
+
+[NOTE]
+====
+If you are upgrading from an older operator version (pre-8.4.0) to 8.4.0+, the operator may now support deploying multiple Data Grid Operand versions. Review your `Infinispan` custom resources to see if you need to update the `version` field in the spec to take advantage of new features.
+====
+
+== Troubleshooting Upgrade Failures
+*   **Approval Strategy:** If your subscription is set to `Manual` approval, the upgrade will pause until you manually approve the InstallPlan. Check for pending plans using `oc get installplan -n openshift-operators`.
+*   **Disconnected Environments:** Ensure that the specific version image for the new operator is mirrored in your local registry. If the Index image was not updated, the OLM will not be able to pull the new manifests.

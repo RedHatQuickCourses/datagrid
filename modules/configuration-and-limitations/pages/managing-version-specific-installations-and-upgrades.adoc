@@ -1,0 +1,89 @@
+#  Managing version-specific installations and upgrades
+
+= Managing Version-Specific Installations and Upgrades
+
+Managing Data Grid (DG) versions within OpenShift requires a balance between utilizing the Operator Lifecycle Manager (OLM) for automation and maintaining granular control over which operand versions are deployed. Because the Data Grid Operator relies on index images to define available channels and bundles, controlling the "source of truth" is essential for production environments.
+
+== Version Management Strategies
+
+To manage version-specific installations, you must understand the relationship between the Operator version (the controller) and the Data Grid operand version (the actual cluster instance).
+
+=== OLM Subscription Channels
+The Data Grid Operator uses OLM channels to track updates. By selecting a specific channel (e.g., `8.x` or `stable`), you determine the upgrade behavior:
+*   **Automatic:** OLM automatically upgrades the Operator when a new version is released within the channel.
+*   **Manual:** OLM notifies you of an update, but requires manual approval before the Operator is upgraded. This is the recommended setting for production to ensure compatibility testing before rolling out changes.
+
+=== Controlling Index Content
+In many enterprise environments, you may need to restrict or expand the versions available in OperatorHub. While filtering index images provides basic control, creating a **Custom Index** is the industry standard for strict version governance.
+
+By building a custom catalog, you define exactly which versions of the Data Grid Operator are visible to your OpenShift cluster. This prevents accidental upgrades to untested versions and simplifies compliance audits.
+
+[#custom-index-workflow]
+.Custom Index Workflow
+[cols="1,2", options="header"]
+|===
+| Step | Action
+| 1 | Define `catalog.yaml` to specify only desired Operator bundle versions.
+| 2 | Use `opm` tool to build and push the custom index image to your private registry.
+| 3 | Create a `CatalogSource` custom resource pointing to your custom image.
+| 4 | Configure the OLM Subscription to target the new `CatalogSource`.
+|===
+
+== Upgrading the Data Grid Operator
+
+Upgrading follows a staged approach. Before initiating an upgrade, verify the compatibility matrix between the Data Grid Operator version and the target Infinispan operand version.
+
+1.  **Preparation:** Check the current `Subscription` resource for the Data Grid Operator.
+2.  **Modification:** Update the `spec.channel` or the `spec.installPlanApproval` as required by your organizational policy.
+3.  **Execution:** If set to `Manual`, navigate to the OpenShift Web Console or use `oc patch` to approve the `InstallPlan`.
+
+== Hands-on Lab: Upgrading the Operator
+
+In this lab, you will modify an existing subscription to control the upgrade path of your Data Grid instance.
+
+=== Prerequisites
+*   An existing Data Grid Operator installed via OLM.
+*   `oc` CLI authenticated with cluster-admin privileges.
+
+=== Step 1: Set Subscription to Manual Approval
+To prevent automatic unwanted upgrades, set your subscription to manual approval:
+
+[source,bash]
+----
+oc patch subscription datagrid-operator \
+  -n openshift-operators \
+  --type='merge' \
+  -p '{"spec":{"installPlanApproval":"Manual"}}'
+----
+
+=== Step 2: Deploying a Specific Operand Version
+When creating the `Infinispan` Custom Resource (CR), you can pin the operand to a specific version to ensure your application environment remains stable regardless of Operator upgrades:
+
+[source,yaml]
+----
+apiVersion: infinispn.org/v1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  version: "8.4.0" # Pinning the specific Data Grid operand version
+  replicas: 3
+----
+
+=== Step 3: Upgrading the Operator
+Once you are ready to upgrade, identify the pending `InstallPlan`:
+
+[source,bash]
+----
+# Find the pending plan
+oc get installplan -n openshift-operators
+
+# Approve the plan
+oc patch installplan <install-plan-name> -n openshift-operators \
+  --type='merge' -p '{"spec":{"approved":true}}'
+----
+
+[TIP]
+====
+Always monitor the `ClusterServiceVersion` (CSV) status following an upgrade. Ensure that the `phase` transitions to `Succeeded`. If the upgrade hangs, check the `catalogsource` status to ensure the index image is reachable and the bundle manifests are valid.
+====

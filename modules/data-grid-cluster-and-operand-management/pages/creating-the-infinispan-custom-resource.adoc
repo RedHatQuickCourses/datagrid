@@ -1,0 +1,71 @@
+#  Creating the Infinispan Custom Resource
+
+= Creating the Infinispan Custom Resource
+
+The `Infinispan` Custom Resource (CR) is the core operational object in the Red Hat Data Grid (RHDG) Operator. It defines the desired state of your data grid cluster, including the number of replicas, resource constraints, storage requirements, and the specific version of the operand to deploy.
+
+== Understanding the Infinispan CR
+
+When you deploy a Data Grid cluster, the Operator monitors the `Infinispan` resource and reconciles the cluster state to match your configuration. The `Infinispan` CR allows you to manage lifecycle operations, such as scaling, upgrades, and security settings, via the OpenShift API.
+
+Key components of the `Infinispan` spec include:
+* **replicas:** The number of nodes in your cluster.
+* **version:** The specific Data Grid operand version.
+* **storage:** Persistent storage configuration for data persistence.
+* **upgrades:** Defining the strategy for version transitions (e.g., `Shutdown` or `Rolling`).
+* **configMap:** Reference to external configurations passed to the cluster.
+
+== Sample Configuration
+The following YAML illustrates a minimal `Infinispan` Custom Resource definition:
+
+[source,yaml]
+----
+apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 3
+  version: 8.5.3-2
+  upgrades:
+    type: Shutdown
+  storage:
+    size: 1Gi
+  container:
+    cpu: "1000m"
+    memory: "1Gi"
+    extraJvmOpts: "-Djava.property=me"
+----
+
+== Hands-on Lab: Deploying an Infinispan Cluster
+
+In this lab, you will create an `Infinispan` instance to provision your Data Grid cluster.
+
+=== Prerequisites
+* Ensure the Data Grid Operator is installed and running in your OpenShift project.
+
+=== Step 1: Create the Infinispan CR
+1. Open the OpenShift Web Console and navigate to **Operators > Installed Operators**.
+2. Select **Data Grid** and click on the **Infinispan** tab.
+3. Click **Create Infinispan**.
+4. Switch to the **YAML view** and paste the configuration provided in the sample above.
+5. Click **Create**.
+
+=== Step 2: Verify the Cluster Provisioning
+1. Navigate to **Workloads > Pods**.
+2. Filter by the namespace where you installed the Operator.
+3. You should see pods being created with the name prefix `example-infinispan`. Wait for all replicas to reach the `Running` status.
+
+=== Step 3: Inspect the Status
+Run the following command in your terminal to check the status of your newly created resource:
+[source,bash]
+----
+oc get infinispan example-infinispan -o jsonpath='{.status.conditions}'
+----
+
+The output should confirm that the `Ready` condition is set to `True`, indicating the cluster is fully provisioned and ready to accept cache configurations.
+
+== Troubleshooting Tips
+* **Pending Status:** If pods remain in `Pending`, verify your persistent storage request (`1Gi` in the example) against your available OpenShift storage classes.
+* **Version Mismatch:** Ensure the `version` field matches an available version supported by your installed Data Grid Operator channel.
+* **Resource Limits:** If pods crash immediately, check the events via `oc describe pod <pod-name>` to ensure the Node has sufficient CPU and memory for the requested `1000m` and `1Gi` limits.

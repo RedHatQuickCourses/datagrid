@@ -1,0 +1,60 @@
+#  Handling installation in disconnected environments
+
+= Handling Data Grid Operator Installation in Disconnected Environments
+
+In environments where internet access is restricted or prohibited (Air-Gapped), installing the Data Grid Operator requires a pre-provisioned private registry and a strategy to mirror the necessary container images. The OpenShift `oc-mirror` plugin is the standard tool for managing this lifecycle.
+
+== Prerequisites for Air-Gap Deployment
+
+Before initiating the installation of the Data Grid Operator, ensure the following infrastructure components are ready:
+* **Private Container Registry:** A local registry accessible by the OpenShift cluster nodes.
+* **Bastion Host/Mirroring Node:** A workstation with access to the public internet (to pull images) and network connectivity to the private registry.
+* **`oc-mirror` Plugin:** The OpenShift CLI plugin installed and configured on your mirroring node.
+
+== Mirroring Strategies
+
+Depending on the physical network topology of your disconnected site, choose the most appropriate transport method for your images:
+
+| Method | Complexity | Use Case |
+| :--- | :--- | :--- |
+| **Disk Transfer** | High | Production Air-Gaps (Physical isolation) |
+| **Bastion Host** | Medium | Development/Testing with controlled network bridge |
+| **Transient Registry** | Low | Prototyping (Temporary connection) |
+
+=== Implementation via oc-mirror
+
+To move the Data Grid Operator images into your environment, utilize the `oc mirror` command. For example, if you have successfully created an image set archive (`mirror_seq1_000001.tar`) on a connected machine, you can push the images to your internal registry as follows:
+
+[source,bash]
+----
+# Define the registry host variable
+HOST=$(oc get route default-route -n openshift-image-registry --template='{{ .spec.host }}')
+
+# Push images from the mirror archive to the internal registry
+oc mirror --from file://mirror_seq1_000001.tar docker://$HOST
+----
+
+== Troubleshooting OLM in Disconnected Environments
+
+A common challenge in disconnected installations is the failure of the Operator Lifecycle Manager (OLM) to generate an `InstallPlan`. 
+
+* **Symptoms:** The Operator remains in a `Pending` state, and the `InstallPlan` resource fails to transition to `Complete`.
+* **Causes:**
+    * **Image Pull Back-off:** The cluster is unable to reach the private registry.
+    * **Catalog Source Mismatch:** The `CatalogSource` points to a repository that is not reachable or contains incorrect references.
+    * **Timeouts:** OLM infrastructure might time out if the registry latency is high or the image set is exceptionally large.
+
+=== Verification Steps
+1. **Check CatalogSource status:** Ensure the `CatalogSource` status shows `READY`.
++
+[source,bash]
+----
+oc get catalogsource -n openshift-marketplace
+----
+2. **Inspect OLM Events:** Look for authentication errors or connectivity timeouts in the `olm-operator` namespace logs.
+3. **Validate Image Signatures:** Ensure the image manifests in your internal registry match the digests expected by the Data Grid Operator's ClusterServiceVersion (CSV).
+
+[TIP]
+====
+When dealing with `InstallPlan` timeouts, verify your `ImageContentSourcePolicy` (ICSP) or `ImageDigestMirrorSet`. These resources are critical for redirecting the cluster's image requests from public URLs (e.g., `registry.redhat.io`) to your internal mirror.
+====

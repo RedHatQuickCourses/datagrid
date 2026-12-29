@@ -1,0 +1,10 @@
+#  Data Grid Cluster and Operand Management
+
+= Data Grid Cluster and Operand Management
+
+Data Grid cluster and operand management in OpenShift relies on the Data Grid Operator to provision and maintain infrastructure through Kubernetes APIs. Key aspects include:
+
+*   **Infinispan Custom Resource:** The core mechanism for defining and deploying Data Grid clusters.
+*   **API-Driven Configuration:** Utilizing Operator APIs to manage cluster lifecycles and define cache configurations declaratively.
+*   **Deployment Versatility:** Flexibility in choosing between Operator-based management for native integration or Helm charts for alternative deployment workflows.
+*   **Operational Simplicity:** Leveraging a streamlined architecture of CustomResourceDefinitions (CRDs) to ensure forward and backward compatibility across versions.

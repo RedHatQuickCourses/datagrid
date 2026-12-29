@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Addressing Service Mesh injection limitations :: Data Grid installation and usage in Openshift 4</title>
+    <link rel="prev" href="applying-pod-target-labels.html">
+    <link rel="next" href="managing-version-specific-installations-and-upgrades.html">
+    <meta name="generator" content="Antora 3.2.0-alpha.12">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/collapsible.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/reading-time.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/audio-transcript.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Data Grid installation and usage in Openshift 4</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="datagrid" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Data Grid installation and usage in Openshift 4</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-operator-deployment/data-grid-operator-deployment.html">Data Grid Operator Deployment</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/installing-the-data-grid-operator-via-olm.html">Installing the Data Grid Operator via OLM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/managing-operator-subscriptions-and-channels.html">Managing Operator subscriptions and channels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/handling-installation-in-disconnected-environments.html">Handling installation in disconnected environments</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/configuring-operator-labels-and-metadata.html">Configuring Operator labels and metadata</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/data-grid-cluster-and-operand-management.html">Data Grid Cluster and Operand Management</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/creating-the-infinispan-custom-resource.html">Creating the Infinispan Custom Resource</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/provisioning-data-grid-clusters-using-operator-apis.html">Provisioning Data Grid clusters using Operator APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/defining-cache-configurations-via-apis.html">Defining Cache configurations via APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/understanding-deployment-approaches-helm-charts-vs-operator.html">Understanding deployment approaches: Helm charts vs. Operator</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="configuration-and-limitations.html">Configuration and Limitations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="implementing-custom-settings-for-data-grid-clusters.html">Implementing custom settings for Data Grid clusters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="applying-pod-target-labels.html">Applying pod target labels</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="managing-version-specific-installations-and-upgrades.html">Managing version-specific installations and upgrades</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../hands-on-lab/hands-on-lab.html">Hands-on Lab</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/upgrading-the-data-grid-operator-to-a-specific-version.html">Upgrading the Data Grid Operator to a specific version</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.html">Deploying a Data Grid Operator with a specific Data Grid Operand version</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Data Grid installation and usage in Openshift 4</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Data Grid installation and usage in Openshift 4</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Data Grid installation and usage in Openshift 4</a></li>
+    <li><a href="configuration-and-limitations.html">Configuration and Limitations</a></li>
+    <li><a href="addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Addressing Service Mesh injection limitations</h1>
+<h1 id="_addressing_service_mesh_injection_limitations" class="sect0"><a class="anchor" href="#_addressing_service_mesh_injection_limitations"></a>Addressing Service Mesh Injection Limitations</h1>
+<div class="paragraph">
+<p>When integrating Red Hat Data Grid with Red Hat OpenShift Service Mesh (OSSM), you must account for specific sidecar injection behaviors and limitations. Because Data Grid clusters often require stable, high-performance networking for cross-site replication and cluster discovery, improper sidecar injection can lead to connectivity failures or unexpected latency.</p>
+</div>
+<div class="sect1">
+<h2 id="_understanding_injection_constraints"><a class="anchor" href="#_understanding_injection_constraints"></a>Understanding Injection Constraints</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In OSSM environments, the injection of the <code>istio-proxy</code> sidecar is managed differently depending on the version of the Service Mesh in use.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>OSSM 2.x Limitations:</strong> Sidecar injection relies on the combination of <code>ServiceMeshMemberRoll</code> (SMMR) and pod annotations. If a Data Grid cluster is deployed in a namespace included in the SMMR, the control plane will attempt to inject proxies into all pods. This can conflict with Data Grid&#8217;s internal JGroups discovery protocols if the proxy is not correctly configured to handle cluster traffic.</p>
+</li>
+<li>
+<p><strong>OSSM 3.x Considerations:</strong> This version moves toward revision-based injection using labels. Since Data Grid pods require direct communication for clustering, you may need to exclude the Data Grid pods from the mesh or ensure the <code>DiscoverySelector</code> is configured to ignore the specific Data Grid stateful set components to avoid unnecessary overhead.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_service_mesh_injection_for_data_grid"><a class="anchor" href="#_service_mesh_injection_for_data_grid"></a>Service Mesh Injection for Data Grid</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To successfully deploy Data Grid within a Service Mesh environment, follow these architectural best practices to mitigate injection limitations.</p>
+</div>
+<div class="sect2">
+<h3 id="_1_annotations_and_exclusions"><a class="anchor" href="#_1_annotations_and_exclusions"></a>1. Annotations and Exclusions</h3>
+<div class="paragraph">
+<p>If you need to disable sidecar injection for specific Data Grid pods (e.g., to troubleshoot performance or connectivity), you can apply the following annotation to the Data Grid <code>Infinispan</code> Custom Resource (CR) spec:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spec:
+  serviceContainer:
+    # Use this to explicitly opt-out of injection if the namespace is in the SMMR
+    annotations:
+      sidecar.istio.io/inject: "false"</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_2_handling_service_mesh_2_x_injection"><a class="anchor" href="#_2_handling_service_mesh_2_x_injection"></a>2. Handling Service Mesh 2.x Injection</h3>
+<div class="paragraph">
+<p>When using OSSM 2.x, the presence of the <code>istio-proxy</code> can interfere with the Data Grid cluster&#8217;s JGroups traffic. To resolve this:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Protocol Mismatch:</strong> Ensure that the port used for JGroups clustering is not being intercepted by the proxy in a way that disrupts the cluster formation.</p>
+</li>
+<li>
+<p><strong>Traffic Management:</strong> If you require Data Grid to be part of the mesh for application-to-grid communication but want to keep cluster communication direct, use <code>Sidecar</code> resources in Istio to restrict the egress/ingress traffic profiles for the Data Grid pods to only the necessary services.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_3_addressing_deployment_specific_limitations"><a class="anchor" href="#_3_addressing_deployment_specific_limitations"></a>3. Addressing Deployment-Specific Limitations</h3>
+<div class="paragraph">
+<p>Depending on how you deployed Data Grid, the method for applying these settings varies:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Operator-based Deployment:</strong> Apply the injection settings directly within the <code>Infinispan</code> Custom Resource spec under the <code>podTemplate</code> or <code>serviceContainer</code> sections.</p>
+</li>
+<li>
+<p><strong>Helm-based Deployment:</strong> You must modify the <code>StatefulSet</code> template provided by the Helm chart. Add the <code>sidecar.istio.io/inject: "false"</code> annotation to the <code>spec.template.metadata.annotations</code> block.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_troubleshooting_tips"><a class="anchor" href="#_troubleshooting_tips"></a>Troubleshooting Tips</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If your Data Grid cluster is failing to form nodes while inside an OSSM-managed namespace, consider these common diagnostic steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Check Sidecar Status:</strong> Verify if the <code>istio-proxy</code> is present in your Data Grid pod using <code>oc get pods &lt;pod-name&gt; -o jsonpath='{.spec.containers[*].name}'</code>. If you see two containers (the app and the proxy), the sidecar is active.</p>
+</li>
+<li>
+<p><strong>Review Proxy Logs:</strong> If communication between cluster members is failing, check the envoy logs:
+<code>oc logs &lt;pod-name&gt; -c istio-proxy</code></p>
+</li>
+<li>
+<p><strong>Discovery Protocol:</strong> If using JGroups with Kubernetes DNS discovery, ensure the Service Mesh is not rewriting the DNS lookups in a way that prevents the Data Grid pods from resolving their peers.</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>For high-performance Data Grid clusters, it is highly recommended to evaluate if the cluster nodes truly require being "in the mesh." Often, the best architectural approach is to keep the Data Grid cluster outside the Service Mesh and use the mesh only for the client applications that consume the grid data.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="applying-pod-target-labels.html">Applying pod target labels</a></span>
+  <span class="next"><a href="managing-version-specific-installations-and-upgrades.html">Managing version-specific installations and upgrades</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script defer src="../../../_/js/vendor/tabs.js"></script>
+<script defer src="../../../_/js/vendor/reading-time.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="100" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

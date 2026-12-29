@@ -1,6 +1,6 @@
 {
-  "totalSeconds": 4009,
-  "pageCount": 15,
+  "totalSeconds": 1837,
+  "pageCount": 23,
   "pages": [
     {
       "module": "ROOT",
@@ -13,64 +13,104 @@
       "seconds": 4
     },
     {
-      "module": "chapter1",
-      "page": "index.adoc",
-      "seconds": 9
+      "module": "data-grid-operator-deployment",
+      "page": "data-grid-operator-deployment.adoc",
+      "seconds": 32
     },
     {
-      "module": "chapter1",
-      "page": "section1.adoc",
-      "seconds": 3009
+      "module": "data-grid-operator-deployment",
+      "page": "installing-the-data-grid-operator-via-olm.adoc",
+      "seconds": 107
     },
     {
-      "module": "chapter1",
-      "page": "section2.adoc",
-      "seconds": 9
+      "module": "data-grid-operator-deployment",
+      "page": "managing-operator-subscriptions-and-channels.adoc",
+      "seconds": 95
     },
     {
-      "module": "chapter1",
-      "page": "section3.adoc",
-      "seconds": 9
+      "module": "data-grid-operator-deployment",
+      "page": "handling-installation-in-disconnected-environments.adoc",
+      "seconds": 82
     },
     {
-      "module": "chapter1",
-      "page": "tabs-demo.adoc",
+      "module": "data-grid-operator-deployment",
+      "page": "configuring-operator-labels-and-metadata.adoc",
+      "seconds": 132
+    },
+    {
+      "module": "data-grid-cluster-and-operand-management",
+      "page": "data-grid-cluster-and-operand-management.adoc",
+      "seconds": 28
+    },
+    {
+      "module": "data-grid-cluster-and-operand-management",
+      "page": "creating-the-infinispan-custom-resource.adoc",
+      "seconds": 83
+    },
+    {
+      "module": "data-grid-cluster-and-operand-management",
+      "page": "provisioning-data-grid-clusters-using-operator-apis.adoc",
+      "seconds": 104
+    },
+    {
+      "module": "data-grid-cluster-and-operand-management",
+      "page": "defining-cache-configurations-via-apis.adoc",
+      "seconds": 104
+    },
+    {
+      "module": "data-grid-cluster-and-operand-management",
+      "page": "understanding-deployment-approaches-helm-charts-vs-operator.adoc",
+      "seconds": 146
+    },
+    {
+      "module": "configuration-and-limitations",
+      "page": "configuration-and-limitations.adoc",
+      "seconds": 38
+    },
+    {
+      "module": "configuration-and-limitations",
+      "page": "implementing-custom-settings-for-data-grid-clusters.adoc",
+      "seconds": 146
+    },
+    {
+      "module": "configuration-and-limitations",
+      "page": "applying-pod-target-labels.adoc",
+      "seconds": 87
+    },
+    {
+      "module": "configuration-and-limitations",
+      "page": "addressing-service-mesh-injection-limitations.adoc",
+      "seconds": 155
+    },
+    {
+      "module": "configuration-and-limitations",
+      "page": "managing-version-specific-installations-and-upgrades.adoc",
+      "seconds": 78
+    },
+    {
+      "module": "hands-on-lab",
+      "page": "hands-on-lab.adoc",
       "seconds": 20
     },
     {
-      "module": "chapter1",
-      "page": "collapsible-demo.adoc",
-      "seconds": 36
+      "module": "hands-on-lab",
+      "page": "deploying-the-data-grid-operator-in-an-openshift-cluster.adoc",
+      "seconds": 79
     },
     {
-      "module": "chapter1",
-      "page": "images.adoc",
-      "seconds": 841
+      "module": "hands-on-lab",
+      "page": "creating-and-configuring-an-infinispan-cluster-instance.adoc",
+      "seconds": 96
     },
     {
-      "module": "chapter2",
-      "page": "index.adoc",
-      "seconds": 9
+      "module": "hands-on-lab",
+      "page": "upgrading-the-data-grid-operator-to-a-specific-version.adoc",
+      "seconds": 86
     },
     {
-      "module": "chapter2",
-      "page": "section1.adoc",
-      "seconds": 9
-    },
-    {
-      "module": "chapter3",
-      "page": "index.adoc",
-      "seconds": 9
-    },
-    {
-      "module": "chapter3",
-      "page": "section1.adoc",
-      "seconds": 9
-    },
-    {
-      "module": "chapter3",
-      "page": "section2.adoc",
-      "seconds": 9
+      "module": "hands-on-lab",
+      "page": "deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.adoc",
+      "seconds": 108
     },
     {
       "module": "appendix",

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Deploying the Data Grid Operator in an OpenShift cluster :: Data Grid installation and usage in Openshift 4</title>
+    <link rel="prev" href="hands-on-lab.html">
+    <link rel="next" href="creating-and-configuring-an-infinispan-cluster-instance.html">
+    <meta name="generator" content="Antora 3.2.0-alpha.12">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/collapsible.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/reading-time.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/audio-transcript.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Data Grid installation and usage in Openshift 4</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="datagrid" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Data Grid installation and usage in Openshift 4</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-operator-deployment/data-grid-operator-deployment.html">Data Grid Operator Deployment</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/installing-the-data-grid-operator-via-olm.html">Installing the Data Grid Operator via OLM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/managing-operator-subscriptions-and-channels.html">Managing Operator subscriptions and channels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/handling-installation-in-disconnected-environments.html">Handling installation in disconnected environments</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/configuring-operator-labels-and-metadata.html">Configuring Operator labels and metadata</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/data-grid-cluster-and-operand-management.html">Data Grid Cluster and Operand Management</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/creating-the-infinispan-custom-resource.html">Creating the Infinispan Custom Resource</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/provisioning-data-grid-clusters-using-operator-apis.html">Provisioning Data Grid clusters using Operator APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/defining-cache-configurations-via-apis.html">Defining Cache configurations via APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/understanding-deployment-approaches-helm-charts-vs-operator.html">Understanding deployment approaches: Helm charts vs. Operator</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../configuration-and-limitations/configuration-and-limitations.html">Configuration and Limitations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/implementing-custom-settings-for-data-grid-clusters.html">Implementing custom settings for Data Grid clusters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/applying-pod-target-labels.html">Applying pod target labels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/managing-version-specific-installations-and-upgrades.html">Managing version-specific installations and upgrades</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="hands-on-lab.html">Hands-on Lab</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="upgrading-the-data-grid-operator-to-a-specific-version.html">Upgrading the Data Grid Operator to a specific version</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.html">Deploying a Data Grid Operator with a specific Data Grid Operand version</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Data Grid installation and usage in Openshift 4</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Data Grid installation and usage in Openshift 4</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Data Grid installation and usage in Openshift 4</a></li>
+    <li><a href="hands-on-lab.html">Hands-on Lab</a></li>
+    <li><a href="deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Deploying the Data Grid Operator in an OpenShift cluster</h1>
+<h1 id="_deploying_the_data_grid_operator_in_an_openshift_cluster" class="sect0"><a class="anchor" href="#_deploying_the_data_grid_operator_in_an_openshift_cluster"></a>Deploying the Data Grid Operator in an OpenShift cluster</h1>
+<div class="paragraph">
+<p>The Red Hat Data Grid (RHDG) Operator is the recommended method for managing Data Grid clusters on OpenShift. It leverages the Operator Lifecycle Manager (OLM) to automate installation, updates, and lifecycle management of the Data Grid operands.</p>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>An active OpenShift Container Platform 4.x cluster with <code>cluster-admin</code> privileges.</p>
+</li>
+<li>
+<p>OpenShift CLI (<code>oc</code>) installed and logged in.</p>
+</li>
+<li>
+<p>Access to the <code>redhat-operators</code> catalog source in your cluster.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_installing_the_data_grid_operator"><a class="anchor" href="#_installing_the_data_grid_operator"></a>Installing the Data Grid Operator</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Data Grid Operator is installed via a <code>Subscription</code> resource, which defines the update channel and the desired version.</p>
+</div>
+<div class="sect2">
+<h3 id="_step_1_create_the_operator_subscription"><a class="anchor" href="#_step_1_create_the_operator_subscription"></a>Step 1: Create the Operator Subscription</h3>
+<div class="paragraph">
+<p>You can install the operator by applying a YAML manifest to the <code>openshift-operators</code> namespace. This approach allows you to control the installation channel and specify a starting CSV (ClusterServiceVersion).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  labels:
+    operators.coreos.com/datagrid.openshift-operators: ""
+  name: datagrid
+  namespace: openshift-operators
+spec:
+  channel: stable
+  installPlanApproval: Manual
+  name: datagrid
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  startingCSV: datagrid-operator.v8.5.14</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_2_approve_the_installation_plan"><a class="anchor" href="#_step_2_approve_the_installation_plan"></a>Step 2: Approve the Installation Plan</h3>
+<div class="paragraph">
+<p>Since the <code>installPlanApproval</code> is set to <code>Manual</code>, the operator will not install until you approve the <code>InstallPlan</code>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Check for the pending InstallPlan:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get installplan -n openshift-operators</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Approve the plan by updating the <code>approved</code> field to <code>true</code>:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc patch installplan &lt;install-plan-name&gt; -n openshift-operators -p '{"spec":{"approved":true}}' --type=merge</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_managing_operator_configuration_and_labels"><a class="anchor" href="#_managing_operator_configuration_and_labels"></a>Managing Operator Configuration and Labels</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>When deploying the Data Grid Operator, you may need to apply specific metadata to ensure compatibility with your organization&#8217;s logging or monitoring infrastructure.</p>
+</div>
+<div class="sect2">
+<h3 id="_applying_pod_target_labels"><a class="anchor" href="#_applying_pod_target_labels"></a>Applying Pod Target Labels</h3>
+<div class="paragraph">
+<p>Data Grid clusters deployed via the operator can be configured to propagate specific labels to the underlying pods. This is critical for integration with internal tracking systems.</p>
+</div>
+<div class="paragraph">
+<p>You define these in the <code>Infinispan</code> Custom Resource (CR) using the following annotation:
+<code>infinispan.org/operatorPodTargetLabels</code></p>
+</div>
+<div class="paragraph">
+<p>Example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">spec:
+  metadata:
+    annotations:
+      infinispan.org/operatorPodTargetLabels: "rht.comp,rht.comp_ver,rht.prod_name"</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_important_considerations"><a class="anchor" href="#_important_considerations"></a>Important Considerations</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Service Mesh Limitation:</strong> Note that Service Mesh (Istio) injection is currently <strong>not supported</strong> for Data Grid Operator installations. Ensure your namespace is excluded from sidecar injection if using OpenShift Service Mesh.</p>
+</li>
+<li>
+<p><strong>Environment Suitability:</strong> While Helm charts are available for Data Grid, the <strong>Operator</strong> approach is recommended for production environments in OpenShift due to its ability to handle automated reconciliations and lifecycle management.</p>
+</li>
+<li>
+<p><strong>Disconnected Environments:</strong> If working in an air-gapped environment, ensure the Data Grid images are mirrored to your internal registry and that the <code>CatalogSource</code> points to your disconnected registry rather than the public <code>redhat-operators</code> source.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="hands-on-lab.html">Hands-on Lab</a></span>
+  <span class="next"><a href="creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script defer src="../../../_/js/vendor/tabs.js"></script>
+<script defer src="../../../_/js/vendor/reading-time.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="100" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

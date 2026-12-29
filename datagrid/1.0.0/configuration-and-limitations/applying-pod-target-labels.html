@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Applying pod target labels :: Data Grid installation and usage in Openshift 4</title>
+    <link rel="prev" href="implementing-custom-settings-for-data-grid-clusters.html">
+    <link rel="next" href="addressing-service-mesh-injection-limitations.html">
+    <meta name="generator" content="Antora 3.2.0-alpha.12">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/collapsible.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/reading-time.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/audio-transcript.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Data Grid installation and usage in Openshift 4</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="datagrid" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Data Grid installation and usage in Openshift 4</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-operator-deployment/data-grid-operator-deployment.html">Data Grid Operator Deployment</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/installing-the-data-grid-operator-via-olm.html">Installing the Data Grid Operator via OLM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/managing-operator-subscriptions-and-channels.html">Managing Operator subscriptions and channels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/handling-installation-in-disconnected-environments.html">Handling installation in disconnected environments</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/configuring-operator-labels-and-metadata.html">Configuring Operator labels and metadata</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/data-grid-cluster-and-operand-management.html">Data Grid Cluster and Operand Management</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/creating-the-infinispan-custom-resource.html">Creating the Infinispan Custom Resource</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/provisioning-data-grid-clusters-using-operator-apis.html">Provisioning Data Grid clusters using Operator APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/defining-cache-configurations-via-apis.html">Defining Cache configurations via APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/understanding-deployment-approaches-helm-charts-vs-operator.html">Understanding deployment approaches: Helm charts vs. Operator</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="configuration-and-limitations.html">Configuration and Limitations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="implementing-custom-settings-for-data-grid-clusters.html">Implementing custom settings for Data Grid clusters</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="applying-pod-target-labels.html">Applying pod target labels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="managing-version-specific-installations-and-upgrades.html">Managing version-specific installations and upgrades</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../hands-on-lab/hands-on-lab.html">Hands-on Lab</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/upgrading-the-data-grid-operator-to-a-specific-version.html">Upgrading the Data Grid Operator to a specific version</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../hands-on-lab/deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.html">Deploying a Data Grid Operator with a specific Data Grid Operand version</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Data Grid installation and usage in Openshift 4</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Data Grid installation and usage in Openshift 4</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Data Grid installation and usage in Openshift 4</a></li>
+    <li><a href="configuration-and-limitations.html">Configuration and Limitations</a></li>
+    <li><a href="applying-pod-target-labels.html">Applying pod target labels</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Applying pod target labels</h1>
+<h1 id="_applying_pod_target_labels" class="sect0"><a class="anchor" href="#_applying_pod_target_labels"></a>Applying Pod Target Labels</h1>
+<div class="paragraph">
+<p>In Red Hat Data Grid (RHDG) deployments on OpenShift, managing how specific infrastructure components (such as Service Mesh sidecars) interact with your Data Grid pods is critical. Applying pod target labels allows you to inject custom metadata or trigger specific sidecar behaviors directly onto the pods managed by the Data Grid Operator.</p>
+</div>
+<div class="sect1">
+<h2 id="_understanding_pod_target_annotations"><a class="anchor" href="#_understanding_pod_target_annotations"></a>Understanding Pod Target Annotations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Data Grid Operator provides an API-driven approach to configure pod-level settings via the <code>Infinispan</code> Custom Resource (CR). When you need to integrate your cluster with advanced OpenShift networking features—like OpenShift Service Mesh (Istio)—you must ensure the sidecar proxy is injected into the Data Grid operand pods.</p>
+</div>
+<div class="paragraph">
+<p>Because the Data Grid Operator manages the lifecycle of these pods, you cannot manually label them using <code>oc label pod</code>. Instead, you define these settings within the <code>spec.service.container.annotations</code> or globally via <code>infinispan.org/podTargetAnnotations</code> in the CR metadata.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_implementation"><a class="anchor" href="#_configuration_implementation"></a>Configuration Implementation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>To ensure pods are correctly identified or modified by external controllers (such as the Service Mesh Control Plane), you apply the required labels or annotations within the <code>Infinispan</code> custom resource.</p>
+</div>
+<div class="sect2">
+<h3 id="_example_enabling_service_mesh_injection"><a class="anchor" href="#_example_enabling_service_mesh_injection"></a>Example: Enabling Service Mesh Injection</h3>
+<div class="paragraph">
+<p>To enable sidecar injection, you apply the <code>sidecar.istio.io/inject</code> annotation. Add the following to your <code>Infinispan</code> resource:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">apiVersion: infinispan.org/v1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+  annotations:
+    infinispan.org/podTargetAnnotations: "sidecar.istio.io/inject"
+spec:
+  service:
+    type: DataGrid
+  container:
+    extraJvmOpts: "-Xmx1G"
+  # Define the annotation values to be applied to pods
+  # Note: The operator propagates these to the created pods</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When the Operator reconciles this resource, it ensures that every Data Grid pod created as part of the cluster receives these specific annotations, allowing the <code>istio-proxy</code> sidecar to be injected automatically.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hands_on_lab_applying_and_verifying_labels"><a class="anchor" href="#_hands_on_lab_applying_and_verifying_labels"></a>Hands-on Lab: Applying and Verifying Labels</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In this lab, you will configure an existing Data Grid cluster to support Service Mesh sidecar injection.</p>
+</div>
+<div class="sect2">
+<h3 id="_step_1_update_the_infinispan_cr"><a class="anchor" href="#_step_1_update_the_infinispan_cr"></a>Step 1: Update the Infinispan CR</h3>
+<div class="paragraph">
+<p>Modify your existing <code>Infinispan</code> CR to include the necessary annotations for sidecar injection.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Edit your CR:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc edit infinispan example-infinispan</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Ensure the metadata and spec include the target annotations:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">metadata:
+  annotations:
+    infinispan.org/podTargetAnnotations: "sidecar.istio.io/inject"
+    sidecar.istio.io/inject: "true"</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_2_verify_instrumentation"><a class="anchor" href="#_step_2_verify_instrumentation"></a>Step 2: Verify Instrumentation</h3>
+<div class="paragraph">
+<p>Once the Operator reconciles the changes, the pods will restart or be patched. Verify that the two containers (the Data Grid container and the Istio proxy container) are present in your pods.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Check the pod status:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get pod -l app=infinispan-pod</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Verify the presence of the sidecar container:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get pod &lt;pod-name&gt; -o jsonpath='{.spec.containers[*].name}'
+# Output should list both the Data Grid container and 'istio-proxy'</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_troubleshooting_tip"><a class="anchor" href="#_troubleshooting_tip"></a>Troubleshooting Tip</h3>
+<div class="paragraph">
+<p>If the pods do not show the injected sidecar, check the <code>ServiceMeshMemberRoll</code> (SMMR) status to ensure your namespace is correctly configured for the mesh:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get smmr -n istio-system default -o yaml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Ensure the <code>configuredMembers</code> list includes your project namespace. If the namespace is missing, the control plane will ignore the pod target labels, and the sidecar will not be injected.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="implementing-custom-settings-for-data-grid-clusters.html">Implementing custom settings for Data Grid clusters</a></span>
+  <span class="next"><a href="addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script defer src="../../../_/js/vendor/tabs.js"></script>
+<script defer src="../../../_/js/vendor/reading-time.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="100" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Creating and configuring an Infinispan cluster instance :: Data Grid installation and usage in Openshift 4</title>
+    <link rel="prev" href="deploying-the-data-grid-operator-in-an-openshift-cluster.html">
+    <link rel="next" href="upgrading-the-data-grid-operator-to-a-specific-version.html">
+    <meta name="generator" content="Antora 3.2.0-alpha.12">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/collapsible.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/reading-time.css">
+    <link rel="stylesheet" href="../../../_/css/vendor/audio-transcript.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Data Grid installation and usage in Openshift 4</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="datagrid" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Data Grid installation and usage in Openshift 4</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-operator-deployment/data-grid-operator-deployment.html">Data Grid Operator Deployment</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/installing-the-data-grid-operator-via-olm.html">Installing the Data Grid Operator via OLM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/managing-operator-subscriptions-and-channels.html">Managing Operator subscriptions and channels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/handling-installation-in-disconnected-environments.html">Handling installation in disconnected environments</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-operator-deployment/configuring-operator-labels-and-metadata.html">Configuring Operator labels and metadata</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/data-grid-cluster-and-operand-management.html">Data Grid Cluster and Operand Management</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/creating-the-infinispan-custom-resource.html">Creating the Infinispan Custom Resource</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/provisioning-data-grid-clusters-using-operator-apis.html">Provisioning Data Grid clusters using Operator APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/defining-cache-configurations-via-apis.html">Defining Cache configurations via APIs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../data-grid-cluster-and-operand-management/understanding-deployment-approaches-helm-charts-vs-operator.html">Understanding deployment approaches: Helm charts vs. Operator</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../configuration-and-limitations/configuration-and-limitations.html">Configuration and Limitations</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/implementing-custom-settings-for-data-grid-clusters.html">Implementing custom settings for Data Grid clusters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/applying-pod-target-labels.html">Applying pod target labels</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/addressing-service-mesh-injection-limitations.html">Addressing Service Mesh injection limitations</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../configuration-and-limitations/managing-version-specific-installations-and-upgrades.html">Managing version-specific installations and upgrades</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="hands-on-lab.html">Hands-on Lab</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="upgrading-the-data-grid-operator-to-a-specific-version.html">Upgrading the Data Grid Operator to a specific version</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="deploying-a-data-grid-operator-with-a-specific-data-grid-operand-version.html">Deploying a Data Grid Operator with a specific Data Grid Operand version</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Data Grid installation and usage in Openshift 4</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Data Grid installation and usage in Openshift 4</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Data Grid installation and usage in Openshift 4</a></li>
+    <li><a href="hands-on-lab.html">Hands-on Lab</a></li>
+    <li><a href="creating-and-configuring-an-infinispan-cluster-instance.html">Creating and configuring an Infinispan cluster instance</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Creating and configuring an Infinispan cluster instance</h1>
+<h1 id="_creating_and_configuring_an_infinispan_cluster_instance" class="sect0"><a class="anchor" href="#_creating_and_configuring_an_infinispan_cluster_instance"></a>Creating and configuring an Infinispan cluster instance</h1>
+<div class="paragraph">
+<p>Once the Red Hat Data Grid (RHDP) Operator is installed, you manage the lifecycle of your data grid deployments using the <code>Infinispan</code> Custom Resource (CR). This API allows you to define the cluster&#8217;s desired state, including resource constraints, replicas, and specific runtime configurations.</p>
+</div>
+<div class="sect1">
+<h2 id="_understanding_the_infinispan_custom_resource"><a class="anchor" href="#_understanding_the_infinispan_custom_resource"></a>Understanding the Infinispan Custom Resource</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>Infinispan</code> resource acts as the primary interface for provisioning and managing Data Grid clusters. When you create this resource, the Operator automatically handles the provisioning of the necessary stateful sets, services, and configuration maps required to run the grid.</p>
+</div>
+<div class="sect2">
+<h3 id="_key_configuration_parameters"><a class="anchor" href="#_key_configuration_parameters"></a>Key Configuration Parameters</h3>
+<div class="paragraph">
+<p>When defining your cluster, you can control several critical aspects of the deployment:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Replicas</strong>: Defines the number of pods in the cluster.</p>
+</li>
+<li>
+<p><strong>Resources</strong>: Specifies <code>cpu</code> and <code>memory</code> limits for the containers.</p>
+</li>
+<li>
+<p><strong>Extra JVM Options</strong>: Allows for passing custom Java properties to the Data Grid runtime via the <code>extraJvmOpts</code> field.</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">apiVersion: infinispan.org/v2alpha1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 2
+  container:
+    cpu: "1000m"
+    memory: "1Gi"
+    extraJvmOpts: "-Djava.property=me"</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hands_on_lab_provisioning_the_cluster"><a class="anchor" href="#_hands_on_lab_provisioning_the_cluster"></a>Hands-on Lab: Provisioning the Cluster</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In this lab, you will deploy a basic Infinispan cluster instance.</p>
+</div>
+<div class="sect2">
+<h3 id="_step_1_create_the_infinispan_cr"><a class="anchor" href="#_step_1_create_the_infinispan_cr"></a>Step 1: Create the Infinispan CR</h3>
+<div class="paragraph">
+<p>Create a file named <code>infinispan-cluster.yaml</code> and apply the following configuration to your namespace:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">apiVersion: infinispan.org/v2alpha1
+kind: Infinispan
+metadata:
+  name: example-infinispan
+spec:
+  replicas: 2
+  container:
+    cpu: "1000m"
+    memory: "1Gi"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Apply the configuration using the OpenShift CLI:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc apply -f infinispan-cluster.yaml</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_2_verify_cluster_status"><a class="anchor" href="#_step_2_verify_cluster_status"></a>Step 2: Verify Cluster Status</h3>
+<div class="paragraph">
+<p>Check the status of the operator-managed pods to ensure the cluster is coming online:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get pods -l app=infinispan-pod</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You should see two pods initialized according to the replica count defined in the spec.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_3_defining_a_cache_via_api"><a class="anchor" href="#_step_3_defining_a_cache_via_api"></a>Step 3: Defining a Cache via API</h3>
+<div class="paragraph">
+<p>Once the cluster is in a <code>Running</code> state, you can extend the configuration by creating <code>Cache</code> resources. Use the following YAML to create a distributed cache associated with your cluster:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">apiVersion: infinispan.org/v2alpha1
+kind: Cache
+metadata:
+  name: example-cache
+spec:
+  clusterName: example-infinispan
+  name: mycache
+  template: "&lt;distributed-cache /&gt;"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Apply the cache configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc apply -f example-cache.yaml</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_important_operational_considerations"><a class="anchor" href="#_important_operational_considerations"></a>Important Operational Considerations</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Service Mesh</strong>: Please note that Service Mesh injection is currently <strong>not supported</strong> for Data Grid Operator installations. Ensure your namespace is not labeled for automatic sidecar injection to avoid compatibility issues.</p>
+</li>
+<li>
+<p><strong>Topology Constraints</strong>: You can influence pod placement by applying labels. For example, to ensure high availability, ensure your configuration aligns with standard Kubernetes <code>topologyKey</code> requirements (e.g., <code>kubernetes.io/hostname</code>) to distribute replicas across different nodes.</p>
+</li>
+<li>
+<p><strong>API Evolution</strong>: Always verify the <code>apiVersion</code> matches your Operator version (e.g., <code>v2alpha1</code>) to ensure all features are correctly mapped by the CRD.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="deploying-the-data-grid-operator-in-an-openshift-cluster.html">Deploying the Data Grid Operator in an OpenShift cluster</a></span>
+  <span class="next"><a href="upgrading-the-data-grid-operator-to-a-specific-version.html">Upgrading the Data Grid Operator to a specific version</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script defer src="../../../_/js/vendor/tabs.js"></script>
+<script defer src="../../../_/js/vendor/reading-time.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="100" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

@@ -1,11 +1,11 @@
 {
-  "totalSeconds": 1837,
+  "totalSeconds": 1849,
   "pageCount": 23,
   "pages": [
     {
       "module": "ROOT",
       "page": "index.adoc",
-      "seconds": 26
+      "seconds": 38
     },
     {
       "module": "LABENV",
